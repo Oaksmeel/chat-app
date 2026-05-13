@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Welcome to the Convo</h1>
+    <h3>Enter a username and create a room</h3>
+    <form action="">
+        <input type="text" placeholder="username" id="username">
+        <input type="text" placeholder="Room ID" id="input">
+        <button onclick="EnterNewRoom()">Join Room</button>
+
+    </form>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        let users = {};
+        const socket = io();
+
+        let userInput = document.getElementById('input')
+        let username = document.getElementById('username')
+
+        let buttonSub = document.createElement("button");
+        let chatbox = document.createElement('input')
+        let messageContainer = document.createElement("div")
+        let userDispay = document.createElement("h2")
+
+
+
+        
+        function EnterNewRoom(){
+            document.body.innerHTML = ""
+            const roomName = userInput.value
+            if(roomName !== "" && username.value != ""){
+                socket.emit('join_room', roomName, username.value)
+                console.log(`joined room ${roomName}`)
+            }
+            CreateChatroom()
+        }
+
+        function CreateChatroom(){
+            let docBody = document.body;
+
+            title = document.createElement('h1')
+            title.textContent = "Welcome to the chat room";
+            title.classList.add('title-style')
+            docBody.appendChild(title);
+
+            userDispay.textContent = username.value
+            userDispay.classList.add('username-style')
+            docBody.appendChild(userDispay)
+
+            chatbox.placeholder = "enter a message"
+            chatbox.classList.add('my-new-style')
+            docBody.appendChild(chatbox)
+
+            buttonSub.textContent = "send"
+            buttonSub.classList.add('button-style')
+            docBody.appendChild(buttonSub)
+            
+            docBody.appendChild(messageContainer);
+            
+
+        }
+        buttonSub.addEventListener('click', (e) => {
+            e.preventDefault()
+            if(chatbox.value){
+                socket.emit('chat message', chatbox.value, username.value)
+                console.log(username.value + ": " + chatbox.value)
+
+                chatbox.value = ""
+            }
+        })
+        socket.on('chat message', (msg) => {
+            const item = document.createElement("li")
+            item.textContent = msg;
+            messageContainer.appendChild(item)
+            window.scrollTo(0, document.body.scrollHeight)
+        })
+        
+    </script>
+</body>
+</html>
